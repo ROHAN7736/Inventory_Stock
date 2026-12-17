@@ -1,0 +1,13 @@
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:#f3f6f6;color:#172b30}
+nav{display:flex;flex-wrap:wrap;gap:16px;padding:12px 20px;background:#0f4c52}
+nav a,nav button{color:#fff;background:none;border:0;text-decoration:none;font:inherit;cursor:pointer}
+nav a.active{border-bottom:3px solid #f2a93b}
+main{max-width:960px;margin:auto;padding:20px}
+input,select,button{font:inherit;padding:7px 10px;margin:0 6px 8px 0;border:1px solid #b8c8ca;border-radius:4px}
+main button,.box button{background:#0f4c52;color:#fff;cursor:pointer}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #dde6e7}
+.box{max-width:340px;margin:60px auto;padding:20px}
+.box input{display:block;width:90%}
+.error{color:#a32020}
