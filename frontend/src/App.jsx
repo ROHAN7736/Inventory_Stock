@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import api, { message } from './api'
+import Icon from './icons'
 import { Dashboard, Movements, Products, Reports, Users, Warehouses } from './pages'
 
 function Auth() {
@@ -25,14 +26,38 @@ function Auth() {
     } catch (err) { setNote(message(err)) }
   }
   return (
-    <form className="box" onSubmit={submit}>
-      <h2>{token ? 'Accept invite' : signup ? 'Create company' : 'Log in'}</h2>
-      {fields.map((f) => <input key={f} required type={f === 'password' ? 'password' : 'text'}
-        placeholder={f.replace('_', ' ')} onChange={(e) => set({ ...v, [f]: e.target.value })} />)}
-      <button>Continue</button>
-      {!token && <button type="button" onClick={() => setSignup(!signup)}>{signup ? 'I have an account' : 'New company'}</button>}
-      <p className="error">{note}</p>
-    </form>
+    <div className="auth">
+      <section className="hero">
+        <div className="brand"><span className="logo"><Icon name="box" /></span>StockFlow</div>
+        <div>
+          <h1>Inventory control your whole team can trust.</h1>
+          <p>Track every unit across warehouses with an immutable ledger, live valuation and role-based access.</p>
+          <ul>
+            {['Isolated data for every company', 'Atomic transfers and low-stock alerts', 'Admin, Manager and Staff roles'].map((t) => (
+              <li key={t}><span><Icon name="check" size={13} /></span>{t}</li>
+            ))}
+          </ul>
+        </div>
+        <small style={{ color: '#8794b8' }}>Multi-tenant stock management</small>
+      </section>
+      <section className="pane">
+        <form className="box" onSubmit={submit}>
+          <h2>{token ? 'Accept your invite' : signup ? 'Create your company' : 'Welcome back'}</h2>
+          <p className="tag">{token ? 'Set a password to join your team.' : signup ? 'Start managing stock in minutes.' : 'Log in to your workspace.'}</p>
+          {fields.map((f) => (
+            <label key={f}>{f.replace('_', ' ')}
+              <input required type={f === 'password' ? 'password' : f === 'email' ? 'email' : 'text'}
+                placeholder={f === 'email' ? 'you@company.com' : f.replace('_', ' ')}
+                onChange={(e) => set({ ...v, [f]: e.target.value })} />
+            </label>
+          ))}
+          <button>{token ? 'Join workspace' : signup ? 'Create company' : 'Log in'}</button>
+          {!token && <button type="button" className="ghost" onClick={() => setSignup(!signup)}>
+            {signup ? 'I already have an account' : 'Register a new company'}</button>}
+          <p className="error">{note}</p>
+        </form>
+      </section>
+    </div>
   )
 }
 
@@ -44,23 +69,29 @@ export default function App() {
       .catch(() => { localStorage.clear(); window.location.href = '/' })
   }, [signedIn])
   if (!signedIn) return <Auth />
-  if (!user) return <p>Loading…</p>
+  if (!user) return <p style={{ padding: 24 }}>Loading…</p>
   const canWrite = user.role !== 'STAFF'
   const pages = [
-    ['/', 'Dashboard', Dashboard], ['/products', 'Products', Products],
-    ['/warehouses', 'Warehouses', Warehouses], ['/movements', 'Movements', Movements],
-    ...(canWrite ? [['/reports', 'Reports', Reports]] : []),
-    ...(user.role === 'ADMIN' ? [['/users', 'Users', Users]] : []),
+    ['/', 'Dashboard', 'dashboard', Dashboard], ['/products', 'Products', 'products', Products],
+    ['/warehouses', 'Warehouses', 'warehouses', Warehouses], ['/movements', 'Movements', 'movements', Movements],
+    ...(canWrite ? [['/reports', 'Reports', 'reports', Reports]] : []),
+    ...(user.role === 'ADMIN' ? [['/users', 'Users', 'users', Users]] : []),
   ]
   return (
-    <>
-      <nav>
-        {pages.map(([to, name]) => <NavLink key={to} to={to} end>{name}</NavLink>)}
-        <button onClick={() => { localStorage.clear(); window.location.href = '/' }}>Log out</button>
-      </nav>
+    <div className="shell">
+      <aside>
+        <div className="brand"><span className="logo"><Icon name="box" /></span><span className="t">StockFlow</span></div>
+        <div className="navlabel">Workspace</div>
+        {pages.map(([to, name, icon]) => <NavLink key={to} to={to} end><Icon name={icon} />{name}</NavLink>)}
+        <div className="me">
+          <span className="avatar">{(user.email ?? user.role ?? 'U')[0].toUpperCase()}</span>
+          <div><b>{user.email ?? 'Signed in'}</b><small>{user.role}</small></div>
+          <button title="Log out" onClick={() => { localStorage.clear(); window.location.href = '/' }}><Icon name="logout" /></button>
+        </div>
+      </aside>
       <main><Routes>
-        {pages.map(([to, , Page]) => <Route key={to} path={to} element={<Page canWrite={canWrite} />} />)}
+        {pages.map(([to, , , Page]) => <Route key={to} path={to} element={<Page canWrite={canWrite} />} />)}
       </Routes></main>
-    </>
+    </div>
   )
 }
